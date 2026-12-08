@@ -61,10 +61,14 @@ jobs:
           docker tag $DOCKER_IMAGE_NAME:$IMAGE_TAG $DOCKER_IMAGE_NAME:latest
 
       # Step 9: Push Docker image
+      # Only main also pushes the run-number tag, so every number on Docker Hub
+      # is a main build prod can pin to. Other refs push :latest only.
       - name: Push Docker image
         run: |
           IMAGE_TAG="${GITHUB_RUN_NUMBER}"
-          docker push $DOCKER_IMAGE_NAME:$IMAGE_TAG
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_name }}" = "main" ]; then
+            docker push $DOCKER_IMAGE_NAME:$IMAGE_TAG
+          fi
           docker push $DOCKER_IMAGE_NAME:latest
 
   # ──────────────────────────────────────────────
